@@ -184,6 +184,13 @@
 
 - [x] Roteiro curto em `ROTEIRO-VIDEO.md`, com os pontos positivos/negativos realmente vividos (Cache Components em build time, exceção do `error.tsx`, intercepting route do modal).
 
+## Etapa 15 — Ajuste pós-entrega: clique do mouse e redesign visual
+
+- [x] **Bug:** clicar com o mouse não avançava a tela (só as setas do teclado funcionavam). Causa: o conteúdo de cada tela é um `<main>` cheio; a regra `[&>*]:pointer-events-auto` reativava o clique no elemento inteiro, cobrindo por cima as áreas de navegação esquerda/direita do player. Corrigido em `components/Player.tsx`: a reativação agora mira só elementos realmente interativos (`a`, `button`, `form`, `input`), então áreas vazias deixam o clique passar para a navegação.
+- [x] Redesign visual: cada tela ganhou um cartão com gradiente próprio (`lib/telas.ts` → `GRADIENTE_TELA`), tipografia maior/mais ousada, animações de entrada (`anim-fade-in-up`/`anim-pop-in` em `globals.css`); Home e Ranking ganharam título em gradiente e cards com numeração; Capa, Modal e Compartilhar seguiram o mesmo tratamento visual.
+- [x] Sem acesso a um navegador real nesta sessão para testar o clique visualmente — validado por: build de produção limpo, inspeção do HTML renderizado (z-index/pointer-events corretos) e smoke test de todas as rotas na URL pública.
+- [x] Commit: "fix: clique do mouse não avançava a tela + redesign visual".
+
 ## Links finais
 
 - Repositório: https://github.com/Isaacst07/GitHub-Wrapped
