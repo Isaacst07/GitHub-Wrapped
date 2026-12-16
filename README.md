@@ -5,6 +5,8 @@ retrospectiva estilo Spotify Wrapped. Trabalho da disciplina Programação para 
 (IFPI, Prof. Rogério Silva). O enunciado completo está em `atividade-github-wrapped.md` e o
 plano de implementação, etapa a etapa, em `PLANO.md`.
 
+**App publicado:** https://github-wrapped-two-nu.vercel.app
+
 ## Como rodar localmente
 
 ```bash

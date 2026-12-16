@@ -170,11 +170,20 @@
 ## Etapa 13 — Deploy
 
 - [x] `git push` para `https://github.com/Isaacst07/GitHub-Wrapped` (repositório público, branch `main`).
-- [ ] **Bloqueado:** `next build` (e portanto o deploy na Vercel) falha em build time porque as funções `'use cache'` do ranking tentam ler a tabela `wrapped`, que ainda não existe no projeto Supabase informado. Preciso que você rode `supabase/schema.sql` no SQL Editor do projeto `kugirnctvysyveilcurc` antes de eu conseguir validar o build e publicar.
-- [ ] `vercel link` / `vercel --prod` (login do usuário necessário — CLI interativo, feito junto com você).
-- [ ] Configurar env vars na Vercel (`GITHUB_TOKEN`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`).
-- [ ] Confirmar URL pública funcionando ponta a ponta.
+- [x] Schema rodado no Supabase pelo usuário; build local passou a funcionar.
+- [x] `vercel link --project github-wrapped` + `vercel env add` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`) + `vercel --prod`.
+- [x] Confirmado ponta a ponta na URL pública: Home, Capa, as 5 telas, compartilhar, ranking, API routes (GET/POST), usuário inexistente → `not-found.tsx`, tela inválida → `not-found.tsx`.
+
+**Aprendizado (bug real encontrado e corrigido no teste end-to-end):** `updateTag`/`revalidateTag` só podem ser chamados a partir de uma Server Action ou Route Handler — chamar durante a renderização de um Server Component (ex. a Capa registrando uma visualização direto no `page.tsx`) lança `can't be called during render`. Reorganizei `lib/wrapped.ts` para só mexer em dados; a invalidação de cache ficou sempre no chamador (`lib/actions.ts` ou a API route `/view`). Também usei `new Date()` numa função comum — o Next tentou prerenderizar o valor e reclamou de "unstable value"; resolvi cacheando o ano (`anoAtual()` com `'use cache'`), que é a correção que o próprio erro sugeria.
+
+**Aprendizado (sobre status HTTP com Partial Prerendering):** `notFound()` em rotas com PPR pode retornar HTTP 200 mesmo mostrando a tela de erro — o shell estático já foi enviado com 200 antes do buraco dinâmico resolver para "não encontrado". O conteúdo (e o digest `NEXT_HTTP_ERROR_FALLBACK;404` no payload) está correto; é só o código HTTP de nível de transporte que não reflete isso quando o streaming já começou.
 
 ## Etapa 14 — Roteiro do vídeo
 
-- [ ] Entregar roteiro curto seguindo o roteiro sugerido no enunciado, adaptado ao que foi realmente vivido no projeto.
+- [x] Roteiro curto em `ROTEIRO-VIDEO.md`, com os pontos positivos/negativos realmente vividos (Cache Components em build time, exceção do `error.tsx`, intercepting route do modal).
+
+## Links finais
+
+- Repositório: https://github.com/Isaacst07/GitHub-Wrapped
+- App publicado: https://github-wrapped-two-nu.vercel.app
+- Roteiro do vídeo: `ROTEIRO-VIDEO.md`
