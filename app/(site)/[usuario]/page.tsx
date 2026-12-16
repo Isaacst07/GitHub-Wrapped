@@ -14,7 +14,7 @@ export default async function Capa({
   const wrapped = await garantirWrapped(usuario);
   if (!wrapped) notFound();
 
-  await registrarVisualizacao(wrapped.id, usuario);
+  await registrarVisualizacao(wrapped.id);
 
   const metrics = wrapped.data;
 

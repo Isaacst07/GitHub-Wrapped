@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { garantirWrapped, registrarReacao, regerarWrapped } from "@/lib/wrapped";
+import { updateTag } from "next/cache";
+import { garantirWrapped, registrarReacao, regerarWrapped, tagDoUsuario } from "@/lib/wrapped";
 import type { ReactionKind } from "@/lib/supabase";
 
 const USERNAME_REGEX = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
@@ -18,6 +19,8 @@ export async function gerarWrapped(formData: FormData): Promise<void> {
   }
 
   await garantirWrapped(username);
+  updateTag(tagDoUsuario(username));
+  updateTag("ranking");
   redirect(`/${username}`);
 }
 
@@ -29,6 +32,8 @@ export async function atualizar(formData: FormData): Promise<void> {
   }
 
   await regerarWrapped(username);
+  updateTag(tagDoUsuario(username));
+  updateTag("ranking");
   redirect(`/${username}`);
 }
 
@@ -46,6 +51,8 @@ export async function reagir(_prevState: ReagirState, formData: FormData): Promi
     return { ok: false, message: "Reação inválida." };
   }
 
-  await registrarReacao(wrappedId, username, kind);
+  await registrarReacao(wrappedId, kind);
+  updateTag(tagDoUsuario(username));
+  updateTag("ranking");
   return { ok: true };
 }

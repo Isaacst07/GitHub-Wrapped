@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { obterWrappedComReacoes, registrarVisualizacao } from "@/lib/wrapped";
+import { revalidateTag } from "next/cache";
+import { obterWrappedComReacoes, registrarVisualizacao, tagDoUsuario } from "@/lib/wrapped";
 
 export async function POST(
   _request: Request,
@@ -12,6 +13,8 @@ export async function POST(
     return NextResponse.json({ erro: "Wrapped não encontrado." }, { status: 404 });
   }
 
-  await registrarVisualizacao(wrapped.row.id, usuario);
+  await registrarVisualizacao(wrapped.row.id);
+  revalidateTag(tagDoUsuario(usuario), "hours");
+  revalidateTag("ranking", "minutes");
   return NextResponse.json({ ok: true });
 }
