@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { supabaseServer, type WrappedRow } from "@/lib/supabase";
 
 export type RankingItem = {
@@ -17,6 +18,10 @@ function paraItem(row: WrappedRow & { reactions?: { count: number }[] }): Rankin
 }
 
 export async function obterMaisVistos(limite = 10): Promise<RankingItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ranking");
+
   const supabase = supabaseServer();
   const { data, error } = await supabase
     .from("wrapped")
@@ -29,6 +34,10 @@ export async function obterMaisVistos(limite = 10): Promise<RankingItem[]> {
 }
 
 export async function obterMaisReagidos(limite = 10): Promise<RankingItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ranking");
+
   const supabase = supabaseServer();
   const { data, error } = await supabase.from("wrapped").select("*, reactions(count)");
 
