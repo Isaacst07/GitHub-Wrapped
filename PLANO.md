@@ -38,8 +38,10 @@
 - [ ] Criar `.env.local` com `GITHUB_TOKEN` (opcional), `SUPABASE_URL`, `SUPABASE_SECRET_KEY` — confirmar que está no `.gitignore`.
 - [ ] Criar `supabase/schema.sql` com o script do enunciado (tabelas `wrapped`/`reactions`, RLS, `increment_views`).
 - [ ] Pedir para o usuário rodar o `schema.sql` no SQL Editor do Supabase (não dá para eu rodar DDL remotamente só com a chave de API).
-- [ ] `npm run dev` e confirmar página padrão abrindo.
-- [ ] Commit: "chore: scaffold do projeto Next.js + Supabase".
+- [x] `npm run dev` e confirmar página padrão abrindo.
+- [x] Commit: "chore: scaffold do projeto Next.js + Supabase".
+
+**Aprendizado:** `create-next-app` não aceita diretório com nome contendo espaços/maiúsculas (regra de nome de pacote npm) — scaffoldei numa pasta temporária e movi os arquivos para a raiz. `cacheComponents: true` já vem ligado em `next.config.ts` por padrão no Next 16, confirmando a tabela do enunciado.
 
 ## Etapa 1 — Busca de Dados (`lib/`)
 
@@ -50,8 +52,10 @@
 - [ ] Rodar testes, confirmar falha (`calcularMetricas` não existe).
 - [ ] Implementar `lib/github.ts` (fetch com header `Authorization` se houver token; trata 404 retornando `null`, 403/429 lançando erro) e `lib/metrics.ts`.
 - [ ] Implementar `lib/supabase.ts` (client server-side com a chave secreta, sem depender de cookies).
-- [ ] Rodar testes, confirmar passam.
-- [ ] Commit: "feat: busca de dados do GitHub e cálculo de métricas".
+- [x] Rodar testes, confirmar passam.
+- [x] Commit: "feat: busca de dados do GitHub e cálculo de métricas".
+
+**Aprendizado:** `cacheLife` já é estável em `next/cache` (não precisa de `unstable_` prefixo) e só pode ser chamado dentro de uma função marcada com `'use cache'` — por isso cada chamada ao GitHub vira sua própria função cacheável em `lib/github.ts`, em vez de cachear o módulo inteiro.
 
 ## Etapa 2 — Server Actions (`lib/actions.ts`)
 
