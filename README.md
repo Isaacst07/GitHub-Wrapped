@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GitHub Wrapped
 
-## Getting Started
+App Next.js 16 + Supabase que transforma a atividade pública de um usuário do GitHub numa
+retrospectiva estilo Spotify Wrapped. Trabalho da disciplina Programação para Internet II
+(IFPI, Prof. Rogério Silva). O enunciado completo está em `atividade-github-wrapped.md` e o
+plano de implementação, etapa a etapa, em `PLANO.md`.
 
-First, run the development server:
+## Como rodar localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Testes (`lib/metrics.ts`):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+```
 
-## Learn More
+## Variáveis de ambiente
 
-To learn more about Next.js, take a look at the following resources:
+Crie um `.env.local` na raiz (nunca commitado — já está no `.gitignore`):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+SUPABASE_URL=https://SEU-PROJETO.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_...
+GITHUB_TOKEN=ghp_...   # opcional: sem token, 60 req/hora; com token, 5000 req/hora
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Antes de rodar, execute `supabase/schema.sql` no SQL Editor do seu projeto Supabase (cria as
+tabelas `wrapped`/`reactions`, RLS e a função `increment_views`).
 
-## Deploy on Vercel
+## Requisito → arquivo(s)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| # | Recurso | Onde foi atendido |
+| --- | --- | --- |
+| 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx` (estáticas) · `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` (dinâmicas) · `app/(site)/` (route group) · `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` (intercepting route) |
+| 2 | Sistema de Layouts | `app/layout.tsx` (raiz: `metadata` + `next/font`) · `app/(site)/[usuario]/[tela]/layout.tsx` (player, persiste entre telas) |
+| 3 | Sistema de Navegação | `<Link>` em `app/(site)/[usuario]/page.tsx`, `[tela]/page.tsx`, `app/(site)/page.tsx` · `useRouter` + teclado + avanço automático em `components/Player.tsx` |
+| 4 | Loading e Streaming | `app/(site)/[usuario]/[tela]/loading.tsx` · dois `<Suspense>` independentes em `app/(site)/page.tsx` e em `app/(site)/ranking/page.tsx` |
+| 5 | Tratamento de Erros | `notFound()` + `app/(site)/[usuario]/not-found.tsx` (usuário inexistente) · `app/(site)/[usuario]/[tela]/error.tsx` e `app/error.tsx` ("Tentar de novo") |
+| 6 | Server Components | Toda busca de dados em `lib/` chamada a partir de Server Components/Actions; `'use client'` só em `components/Player.tsx`, `components/Reacoes.tsx` e `components/FormularioHome.tsx` |
+| 7 | Busca de Dados | `lib/github.ts` (API do GitHub), `lib/supabase.ts` (cliente server-side), `lib/wrapped.ts`/`lib/ranking.ts` (banco) |
+| 8 | Sistema de Cache | `'use cache'` + `cacheLife` + `cacheTag` em `lib/github.ts`, `lib/wrapped.ts` (`obterWrappedComReacoes`) e `lib/ranking.ts`; `updateTag` em `lib/wrapped.ts` (`regerarWrapped`, `registrarReacao`, `registrarVisualizacao`) |
+| 9 | Server Actions | `gerarWrapped`, `atualizar` e `reagir` (com `useActionState`) em `lib/actions.ts` |
+| 10 | API Routes | `app/api/wrapped/[usuario]/route.ts` (GET) e `app/api/wrapped/[usuario]/view/route.ts` (POST) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Stack
+
+Next.js 16 (App Router, TypeScript, Cache Components) · Tailwind CSS · Supabase
+(`@supabase/supabase-js`) · Vitest · Vercel.
