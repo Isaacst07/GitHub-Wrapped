@@ -21,19 +21,22 @@ export async function obterWrappedComReacoes(username: string): Promise<WrappedC
   const ano = new Date().getFullYear();
   const supabase = supabaseServer();
 
-  const { data: row } = await supabase
+  const { data: row, error: erroWrapped } = await supabase
     .from("wrapped")
     .select("*")
     .eq("username", username)
     .eq("year", ano)
     .maybeSingle();
 
+  if (erroWrapped) throw new Error(`Falha ao buscar wrapped: ${erroWrapped.message}`);
   if (!row) return null;
 
-  const { data: reactionRows } = await supabase
+  const { data: reactionRows, error: erroReacoes } = await supabase
     .from("reactions")
     .select("kind")
     .eq("wrapped_id", row.id);
+
+  if (erroReacoes) throw new Error(`Falha ao buscar reações: ${erroReacoes.message}`);
 
   const reacoes: Record<ReactionKind, number> = { fogo: 0, palmas: 0, uau: 0 };
   for (const r of reactionRows ?? []) {
@@ -51,13 +54,14 @@ export async function garantirWrapped(username: string): Promise<WrappedRow | nu
   const ano = new Date().getFullYear();
   const supabase = supabaseServer();
 
-  const { data: existente } = await supabase
+  const { data: existente, error } = await supabase
     .from("wrapped")
     .select("*")
     .eq("username", username)
     .eq("year", ano)
     .maybeSingle();
 
+  if (error) throw new Error(`Falha ao buscar wrapped: ${error.message}`);
   if (existente) return existente as WrappedRow;
 
   return regerarWrapped(username);
