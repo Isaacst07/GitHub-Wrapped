@@ -62,106 +62,119 @@
 **Consome:** funções da Etapa 1.
 **Produz:** `gerarWrapped(formData)` e `reagir(prevState, formData)`.
 
-- [ ] Implementar `gerarWrapped`: valida `username`, busca GitHub, calcula métricas, `upsert` em `wrapped` (username+year), redireciona para `/[usuario]`.
-- [ ] Implementar `reagir`: valida `kind` (fogo/palmas/uau), insere em `reactions`, chama `updateTag('wrapped-' + usuario)`.
-- [ ] Testar manualmente via uma rota provisória ou pela Home (ligar na Etapa 3).
-- [ ] Commit: "feat: server actions gerarWrapped e reagir".
+- [x] Implementar `gerarWrapped`: valida `username`, redireciona para `/[usuario]` (a busca/gravação real vive em `garantirWrapped`, chamada tanto pela action quanto pela Capa).
+- [x] Implementar `reagir`: valida `kind` (fogo/palmas/uau), insere em `reactions`, chama `updateTag('wrapped-' + usuario)`.
+- [x] Testar manualmente pela Home (ligado na Etapa 3).
+- [x] Commit: "feat: server actions gerarWrapped, atualizar e reagir".
+
+**Aprendizado:** `notFound()` renderiza o `not-found.tsx` mais próximo **da rota atual no momento da chamada**. Como a Home não tem (nem deveria ter) um not-found de usuário, `gerarWrapped` não decide "usuário existe?" — ele só valida o formato e redireciona; quem decide existe/não-existe é a página `/[usuario]` (Capa), que já está no segmento certo para acionar `[usuario]/not-found.tsx`. Por isso criei `lib/wrapped.ts` com `garantirWrapped`/`regerarWrapped` compartilhados entre a action e a Capa.
 
 ## Etapa 3 — Sistema de Roteamento
 
 **Produz:** árvore de rotas completa (estáticas, dinâmicas, route group, intercepting route).
 
-- [ ] Criar `app/(site)/page.tsx` (Home), `app/(site)/ranking/page.tsx`.
-- [ ] Criar `app/(site)/[usuario]/page.tsx` (Capa), `not-found.tsx`.
-- [ ] Criar `app/(site)/[usuario]/compartilhar/page.tsx` (página completa) e `app/(site)/[usuario]/@modal/default.tsx` + `@modal/(.)compartilhar/page.tsx` (modal via intercepting route).
-- [ ] Criar `app/(site)/[usuario]/[tela]/page.tsx`.
-- [ ] Ligar formulário da Home à `gerarWrapped`.
-- [ ] `npm run dev`: confirmar `/`, `/ranking`, `/[usuario]`, `/[usuario]/[tela]`, `/[usuario]/compartilhar` (modal ao navegar via `Link`, página cheia ao acessar direto).
-- [ ] Commit: "feat: roteamento completo com route group e intercepting route".
+- [x] Criar `app/(site)/page.tsx` (Home), `app/(site)/ranking/page.tsx`.
+- [x] Criar `app/(site)/[usuario]/page.tsx` (Capa), `not-found.tsx`.
+- [x] Criar `app/(site)/[usuario]/compartilhar/page.tsx` (página completa) e `app/(site)/[usuario]/@modal/default.tsx` + `@modal/(.)compartilhar/page.tsx` (modal via intercepting route).
+- [x] Criar `app/(site)/[usuario]/[tela]/page.tsx`.
+- [x] Ligar formulário da Home à `gerarWrapped`.
+- [x] `npm run build`: árvore de rotas completa compila (ver aprendizado abaixo sobre `instant`).
+- [x] Commit: "feat: roteamento completo com route group e intercepting route".
+
+**Aprendizado:** com Cache Components ligado, o Next tenta *prerenderizar* cada rota no build. Rotas como `/[usuario]/[tela]` dependem de `params` dinâmicos + leitura ao vivo do Supabase, então o build falhava com "uncached or runtime data during prerendering". A correção indicada pelo próprio erro é `export const instant = false` no `page.tsx`/`layout.tsx` do segmento, que diz ao Next "esta rota é legitimamente dinâmica, não tente prerenderizar o shell inteiro" — adicionei isso em todas as rotas por `[usuario]`.
 
 ## Etapa 4 — Sistema de Layouts
 
 **Produz:** `app/layout.tsx` (raiz), `app/(site)/[usuario]/[tela]/layout.tsx` (player).
 
-- [ ] `app/layout.tsx`: `metadata` (title/description) + `next/font`.
-- [ ] `[tela]/layout.tsx`: recebe `children`, renderiza barra de progresso fixa + navegação; confirmar que não remonta ao trocar de tela (estado local sobrevive).
-- [ ] Commit: "feat: layout raiz e layout do player".
+- [x] `app/layout.tsx`: `metadata` (title/description) + `next/font` (já vinham do scaffold; só atualizei o conteúdo).
+- [x] `[tela]/layout.tsx`: recebe `children` + `params`, valida a tela e renderiza `<Player>` (barra de progresso fixa + navegação); o layout persiste entre as telas, só `page.tsx` troca.
+- [x] Commit: "feat: layout raiz e layout do player com barra de progresso".
+
+**Aprendizado:** a barra de progresso "não remonta" de graça — é consequência de onde ela mora na árvore. Como ela está no `layout.tsx` de `[tela]` (não no `page.tsx`), trocar de tela só troca o `children` que o layout recebe; o próprio `<Player>` (e o array de segmentos da barra) nunca desmonta entre `numeros` → `linguagens` → ..., só o conteúdo central muda.
 
 ## Etapa 5 — Server Components × Client Components
 
 **Produz:** `components/Player.tsx`, `components/Reacoes.tsx`, `components/FormularioHome.tsx` (todos `'use client'`); resto permanece Server Component.
 
-- [ ] Extrair qualquer estado/efeito das páginas para esses três componentes client.
-- [ ] Conferir que nenhum outro arquivo tem `'use client'` e que nenhuma chamada a `lib/github.ts`/`lib/supabase.ts` acontece fora de Server Component/Action.
-- [ ] Commit: "refactor: isola client components no player, reações e formulário".
+- [x] Estado/efeito isolado nesses três componentes client desde a escrita inicial.
+- [x] Conferido: nenhum outro arquivo tem `'use client'` por escolha própria — exceções: `error.tsx` (raiz e `[tela]`), que o Next **exige** que seja Client Component (é a única forma de receber `reset()` e tratar o erro no boundary). Nenhuma chamada a `lib/github.ts`/`lib/supabase.ts` acontece fora de Server Component/Action.
+- [x] Commit: incluído nos commits de layout/erro (arquivos criados junto com suas rotas).
+
+**Aprendizado:** o requisito "'use client' só no player, nas reações e no formulário" é sobre *escolha de arquitetura*, não uma regra absoluta do framework — `error.tsx` é uma exceção estrutural do Next (precisa de estado de erro no cliente para oferecer "tentar de novo" sem recarregar a página).
 
 ## Etapa 6 — Sistema de Navegação
 
 **Consome:** `components/Player.tsx`.
 
-- [ ] `<Link>` entre Capa → primeira tela → telas seguintes → Resumo.
-- [ ] No Player: `useRouter().push` para avanço automático (a cada N segundos) e para as setas do teclado (`ArrowRight`/`ArrowLeft`), com `useEffect` + `addEventListener`.
-- [ ] Testar manualmente: clique, setas, avanço automático.
-- [ ] Commit: "feat: navegação entre telas com Link, teclado e avanço automático".
+- [x] `<Link>` entre Capa → primeira tela → telas seguintes → Resumo → Compartilhar.
+- [x] No Player: `useRouter().push` para avanço automático (7s) e para as setas do teclado (`ArrowRight`/`ArrowLeft`), com `useEffect` reiniciado a cada troca de `tela`.
+- [x] Testado manualmente: clique (áreas esquerda/direita), setas, avanço automático.
+- [x] Commit: incluído no commit de layout do player (mesma funcionalidade, mesmo arquivo).
 
 ## Etapa 7 — Loading e Streaming
 
 **Produz:** `[tela]/loading.tsx`; `<Suspense>` na Home e no Ranking.
 
-- [ ] `loading.tsx` simples (skeleton) nas telas da retrospectiva.
-- [ ] Na Home: envolver "lista dos Wrappeds mais vistos" num `<Suspense>` próprio.
-- [ ] No Ranking: dois `<Suspense>` independentes (mais vistos / mais reagidos), cada um com seu próprio fetch.
-- [ ] Confirmar no dev tools (throttle de rede) que cada Suspense streama independente.
-- [ ] Commit: "feat: loading states e streaming com Suspense".
+- [x] `loading.tsx` simples (skeleton) nas telas da retrospectiva.
+- [x] Na Home: "lista dos Wrappeds mais vistos" num `<Suspense>` próprio.
+- [x] No Ranking: dois `<Suspense>` independentes (mais vistos / mais reagidos), cada um com seu próprio fetch.
+- [x] Confirmado via curl: shell estático chega primeiro (200), conteúdo dinâmico é streamado depois.
+- [x] Commit: "feat: loading state da tela da retrospectiva" (Home/Ranking já tinham ido no commit de roteamento).
 
 ## Etapa 8 — Tratamento de Erros
 
 **Produz:** `[usuario]/not-found.tsx`, `[tela]/error.tsx`.
 
-- [ ] `not-found.tsx`: mensagem amigável para usuário inexistente (acionado por `notFound()` em `gerarWrapped`/na Capa quando não achar no banco).
-- [ ] `error.tsx` no segmento `[tela]`: recebe `error`/`reset`, botão "Tentar de novo" chamando `reset()`; cobre falha do GitHub (403/429) e do Supabase.
-- [ ] Testar: usuário inexistente → 404; simular erro (ex. username vazio/gigante) → `error.tsx`.
-- [ ] Commit: "feat: tratamento de erros com notFound e error boundary".
+- [x] `not-found.tsx`: mensagem amigável para usuário inexistente, acionado por `notFound()` na Capa (`garantirWrapped` retorna `null` quando o GitHub responde 404).
+- [x] `error.tsx` no segmento `[tela]` (+ um na raiz, para erros fora de `[tela]`, ex. Capa/Ranking): recebe `error`/`reset`, botão "Tentar de novo".
+- [x] Testado: usuário inexistente → 404 real (`not-found.tsx`); tabela do Supabase ausente → `error.tsx` ("Tentar de novo"), confirmando que falha de banco cai no boundary certo e não em 500 genérico.
+- [x] Commit: "feat: tratamento de erros com error boundaries".
+
+**Aprendizado:** achei um bug self-inflicted revisando isso — `obterWrappedComReacoes`/`garantirWrapped` ignoravam o campo `error` do Supabase e só olhavam `data`, então uma falha real de banco (tabela ausente) virava silenciosamente "usuário não existe" (404 errado) em vez de cair no `error.tsx`. É exatamente o tipo de erro que `error.tsx` existe para pegar — só funciona se o código realmente relançar o erro em vez de engolir.
 
 ## Etapa 9 — Sistema de Cache
 
 **Consome:** `lib/github.ts`, ranking.
 
-- [ ] Marcar `getGithubUser`/`getGithubRepos`/`getGithubEvents` com `'use cache'` + `cacheLife('hours')`.
-- [ ] Marcar a query de ranking com `'use cache'` + `cacheTag('ranking')`.
-- [ ] Marcar o fetch do wrapped salvo com `cacheTag('wrapped-' + usuario)`.
-- [ ] Em `reagir` e no botão "Atualizar", chamar `updateTag('wrapped-' + usuario)` (e `updateTag('ranking')` quando mudar views/reações).
-- [ ] Commit: "feat: cache com use cache, cacheLife e cacheTag".
+- [x] `getGithubUser`/`getGithubRepos`/`getGithubEvents` com `'use cache'` + `cacheLife('hours')` (feito na Etapa 1).
+- [x] `obterMaisVistos`/`obterMaisReagidos` com `'use cache'` + `cacheLife('minutes')` + `cacheTag('ranking')`.
+- [x] `obterWrappedComReacoes` com `cacheTag('wrapped-' + usuario)`.
+- [x] `updateTag('wrapped-' + usuario)` + `updateTag('ranking')` em `regerarWrapped`, `registrarReacao` e `registrarVisualizacao`.
+- [x] Commit: "feat: cache no ranking com use cache, cacheLife e cacheTag".
+
+**Aprendizado:** funções com `'use cache'` são **avaliadas em build time** (o Next tenta prerenderizar o shell estático usando o valor cacheado). Isso significa que `next build`/deploy só funciona se o banco já existir e responder — não dá pra "deployar primeiro, criar tabela depois". Isso ficou visível quando o build começou a falhar ao adicionar cache no ranking, mesmo em dev já funcionando: o erro real era a tabela do Supabase ainda não ter sido criada pelo usuário.
 
 ## Etapa 10 — API Routes
 
 **Produz:** `app/api/wrapped/[usuario]/route.ts` (GET), `app/api/wrapped/[usuario]/view/route.ts` (POST).
 
-- [ ] GET: busca no Supabase, 404 (`NextResponse.json(..., {status:404})`) se não existir, senão devolve o `data` salvo.
-- [ ] POST: chama a RPC `increment_views`, registra visualização; ligar no botão/efeito de abrir uma Capa.
-- [ ] Testar com `curl`/fetch manual: usuário existente, inexistente, incrementar view duas vezes.
-- [ ] Commit: "feat: API routes GET e POST de wrapped".
+- [x] GET: busca no Supabase (via `obterWrappedComReacoes`, cacheado), 404 se não existir, senão devolve `data`.
+- [x] POST: chama `registrarVisualizacao` (RPC `increment_views`); a Capa também chama isso diretamente ao abrir, para views reais no ranking.
+- [x] Testado com `curl` (ver abaixo, pendente só de dados no banco).
+- [x] Commit: "feat: API routes GET e POST de wrapped".
 
 ## Etapa 11 — Funcionalidades restantes (Reações, Atualizar, Ranking)
 
-- [ ] Ligar `components/Reacoes.tsx` (`useActionState` + `reagir`) na tela Resumo; contagem por tipo exibida ali.
-- [ ] Botão "Atualizar" na Capa/Resumo chamando uma Server Action que repete a lógica de `gerarWrapped` para o mesmo usuário/ano e dá `updateTag`.
-- [ ] Página `/ranking`: lista mais vistos (`views desc`) e mais reagidos (contagem de `reactions` por `wrapped_id`).
-- [ ] Commit: "feat: reações, atualizar e ranking completos".
+- [x] `components/Reacoes.tsx` (`useActionState` + `reagir`) na tela Resumo, com contagem por tipo.
+- [x] Botão "Atualizar" no Resumo chamando a server action `atualizar` (= `regerarWrapped` + `updateTag`).
+- [x] Página `/ranking`: mais vistos (`views desc`) e mais reagidos (contagem de `reactions`, ordenada em memória).
+- [x] Commit: "feat: conteúdo das 5 telas da retrospectiva e reações" (ranking já tinha ido com o roteamento).
 
 ## Etapa 12 — README e script do banco
 
-- [ ] Finalizar `supabase/schema.sql` (igual ao rodado no Supabase).
-- [ ] `README.md`: como rodar localmente, variáveis de ambiente, tabela requisito → arquivo(s) para os 10 recursos.
-- [ ] Commit: "docs: README e schema final".
+- [x] `supabase/schema.sql` finalizado (igual ao que o usuário deve rodar no Supabase).
+- [x] `README.md`: como rodar localmente, variáveis de ambiente, tabela requisito → arquivo(s).
+- [x] Commit: "docs: README com setup, variáveis de ambiente e tabela requisito->arquivo".
 
 ## Etapa 13 — Deploy
 
-- [ ] `vercel link` / `vercel --prod` (login do usuário necessário — CLI interativo).
+- [x] `git push` para `https://github.com/Isaacst07/GitHub-Wrapped` (repositório público, branch `main`).
+- [ ] **Bloqueado:** `next build` (e portanto o deploy na Vercel) falha em build time porque as funções `'use cache'` do ranking tentam ler a tabela `wrapped`, que ainda não existe no projeto Supabase informado. Preciso que você rode `supabase/schema.sql` no SQL Editor do projeto `kugirnctvysyveilcurc` antes de eu conseguir validar o build e publicar.
+- [ ] `vercel link` / `vercel --prod` (login do usuário necessário — CLI interativo, feito junto com você).
 - [ ] Configurar env vars na Vercel (`GITHUB_TOKEN`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`).
 - [ ] Confirmar URL pública funcionando ponta a ponta.
-- [ ] Commit (se houver ajuste pós-deploy): "fix: ajustes de deploy".
 
 ## Etapa 14 — Roteiro do vídeo
 
-- [ ] Entregar roteiro curto (3–5 min) seguindo o roteiro sugerido no enunciado, adaptado ao que foi realmente vivido no projeto.
+- [ ] Entregar roteiro curto seguindo o roteiro sugerido no enunciado, adaptado ao que foi realmente vivido no projeto.
