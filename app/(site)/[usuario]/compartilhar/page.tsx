@@ -17,8 +17,8 @@ export default async function CompartilharPagina({
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-24">
       <Compartilhar metrics={wrapped.row.data} />
-      <Link href={`/${usuario}`} className="text-sm text-zinc-500 underline">
-        Voltar para o Wrapped
+      <Link href={`/${usuario}`} className="text-sm font-medium text-violet-600 hover:underline dark:text-violet-400">
+        ← Voltar para o Wrapped
       </Link>
     </main>
   );

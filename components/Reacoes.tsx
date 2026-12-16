@@ -34,10 +34,11 @@ export function Reacoes({
           name="kind"
           value={kind}
           disabled={isPending}
-          className="flex flex-col items-center gap-1 rounded-xl border border-black/10 px-4 py-2 disabled:opacity-50 dark:border-white/15"
+          className="flex flex-col items-center gap-1 rounded-2xl bg-white/10 px-5 py-3 backdrop-blur-sm
+            transition-transform active:scale-90 disabled:opacity-50"
         >
-          <span className="text-2xl">{EMOJI[kind]}</span>
-          <span className="text-xs text-zinc-500">{contagem[kind]}</span>
+          <span className="text-3xl">{EMOJI[kind]}</span>
+          <span className="text-xs font-medium text-white/70">{contagem[kind]}</span>
         </button>
       ))}
     </form>
