@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { garantirWrapped } from "@/lib/wrapped";
+import { garantirWrapped, registrarVisualizacao } from "@/lib/wrapped";
 
 export const instant = false;
 
@@ -13,6 +13,8 @@ export default async function Capa({
   const { usuario } = await params;
   const wrapped = await garantirWrapped(usuario);
   if (!wrapped) notFound();
+
+  await registrarVisualizacao(wrapped.id, usuario);
 
   const metrics = wrapped.data;
 
