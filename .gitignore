@@ -45,3 +45,6 @@ next-env.d.ts
 
 # claude code local session
 .claude/
+
+# roteiro do vídeo (uso pessoal, não vai pro repositório)
+ROTEIRO-VIDEO.pdf
