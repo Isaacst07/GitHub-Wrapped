@@ -178,7 +178,7 @@
 
 **Aprendizado (sobre status HTTP com Partial Prerendering):** `notFound()` em rotas com PPR pode retornar HTTP 200 mesmo mostrando a tela de erro — o shell estático já foi enviado com 200 antes do buraco dinâmico resolver para "não encontrado". O conteúdo (e o digest `NEXT_HTTP_ERROR_FALLBACK;404` no payload) está correto; é só o código HTTP de nível de transporte que não reflete isso quando o streaming já começou.
 
-**Aprendizado (deploy em conta/projeto diferente):** o usuário também conectou o repositório a um projeto Vercel próprio (Git-integrado, conta `isaacjsantos07`), separado do que eu havia publicado via CLI. Variáveis de ambiente e configurações de build são por projeto — esse segundo projeto não tinha `SUPABASE_URL`/`SUPABASE_SECRET_KEY` e, além disso, estava com o Output Directory configurado manualmente como `dist` (resquício de alguma configuração anterior), que não existe num build Next.js (`.next`). Com um token de API do usuário (`vercel login`/token escopado só àquela conta), rodei `vercel project update --framework nextjs --auto-detect output-directory --auto-detect build-command` e depois `vercel env add` + `vercel --prod` para corrigir. URL oficial final: https://github-wrapped-red-ten.vercel.app.
+**Aprendizado (deploy em conta/projeto diferente):** o usuário também conectou o repositório a um projeto Vercel próprio (Git-integrado, conta `isaacjsantos07`), separado do que eu havia publicado via CLI. Variáveis de ambiente e configurações de build são por projeto — esse segundo projeto não tinha `SUPABASE_URL`/`SUPABASE_SECRET_KEY` e, além disso, estava com o Output Directory configurado manualmente como `dist` (resquício de alguma configuração anterior), que não existe num build Next.js (`.next`). Com um token de API do usuário (`vercel login`/token escopado só àquela conta), rodei `vercel project update --framework nextjs --auto-detect output-directory --auto-detect build-command` e depois `vercel env add` + `vercel --prod` para corrigir. URL oficial final: https://github-wrapped-umber.vercel.app.
 
 ## Etapa 14 — Roteiro do vídeo
 
@@ -194,5 +194,5 @@
 ## Links finais
 
 - Repositório: https://github.com/Isaacst07/GitHub-Wrapped
-- App publicado: https://github-wrapped-red-ten.vercel.app
+- App publicado: https://github-wrapped-umber.vercel.app
 - Roteiro do vídeo: `ROTEIRO-VIDEO.md`
